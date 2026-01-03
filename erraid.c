@@ -494,12 +494,20 @@ static void handle_request_line(char *line) {
 
 
 int main(int argc, char *argv[]) {
-    (void)argc;
-    (void)argv;
     signal(SIGINT, handle_sigint);
 
     const char *pipesdir = DEFAULT_PIPESDIR;
-
+    int opt;
+    while ((opt = getopt(argc, argv, "P:")) != -1) {
+        switch (opt) {
+            case 'P':
+                pipesdir = optarg;
+                break;
+            default:
+                fprintf(stderr, "Usage: %s [-P pipes_dir]\n", argv[0]);
+                return 1;
+        }
+    }
     /* Créer le répertoire des pipes si besoin */
     if (mkdir(pipesdir, 0755) < 0 && errno != EEXIST) {
         perror("mkdir pipesdir");
